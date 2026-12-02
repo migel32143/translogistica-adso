@@ -1,0 +1,17 @@
+from django.contrib import admin
+from django.urls import include, path
+from django.views.generic import RedirectView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from rest_framework.routers import DefaultRouter
+from flota.views import VehiculoFlotaViewSet
+
+router = DefaultRouter()
+router.register('vehiculos', VehiculoFlotaViewSet)
+
+urlpatterns = [
+    path('', RedirectView.as_view(url='/api/docs/')),
+    path('admin/', admin.site.urls),
+    path('api/', include(router.urls)),
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+]

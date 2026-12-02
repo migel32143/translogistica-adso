@@ -1,0 +1,63 @@
+services:
+  # 1. Base de Datos Relacional MySQL 8.4
+  db:
+    image: mysql:8.4
+    container_name: mysql_translogistica_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      # 3310 externo -> 3306 interno (no choca con XAMPP ni con el Lab 8, que usa 3309)
+      - "3310:3306"
+    volumes:
+      - datos_mysql_translogistica:/var/lib/mysql
+    networks:
+      - red_translogistica
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # 2. Backend Django REST Framework + Gunicorn (Dockerfile multi-stage)
+  web:
+    build: .
+    image: translogistica-adso:v1
+    container_name: web_translogistica
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "8001:8000"
+    networks:
+      - red_translogistica
+
+  # 3. Gestor visual phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_translogistica
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "8082:80"
+    networks:
+      - red_translogistica
+
+volumes:
+  datos_mysql_translogistica:
+
+networks:
+  red_translogistica:
+    driver: bridge

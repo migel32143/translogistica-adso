@@ -1,0 +1,23 @@
+# Entornos virtuales locales
+venv/
+.venv/
+env/
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Bases de datos locales y archivos estáticos compilados
+db.sqlite3
+staticfiles/
+
+# Credenciales: se inyectan con env_file, nunca dentro de la imagen
+.env
+
+# Control de versiones, editores y archivos de Docker
+.git/
+.gitignore
+.vscode/
+.idea/
+docker-compose.yml
